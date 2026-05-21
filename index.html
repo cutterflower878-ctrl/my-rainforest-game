@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>พืชคืออะไร? โดยน้องชมพู (พร้อมระบบ AI อัจฉริยะ)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;700&family=Sarabun:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for cute game sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Mitr', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Ambient Bio-Nature Background Patterns */
+        body {
+            background-color: #f0fdf4;
+            background-image: radial-gradient(#bbf7d0 1.2px, transparent 1.2px), radial-gradient(#bbf7d0 1.2px, #f0fdf4 1.2px);
+            background-size: 48px 48px;
+            background-position: 0 0, 24px 24px;
+        }
+        
+        /* Slide styling to strictly maintain 1280x720 aspect ratio inside viewer if possible */
+        .slide-container {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(4, 120, 87, 0.12);
+            border: 8px solid #4ade80;
+            overflow-y: auto;
+            position: relative;
+            transition: all 0.3s ease-in-out;
+        }
+
+        /* Ambient glows inside slides */
+        .slide-container::before {
+            content: '';
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(187, 247, 208, 0.4) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .slide-container::after {
+            content: '';
+            position: absolute;
+            bottom: -40px;
+            left: -40px;
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle, rgba(251, 207, 232, 0.4) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .slide-container > * { 
+            position: relative; 
+            z-index: 1; 
+        }
+
+        /* Headings */
+        h1, h2, h3 { 
+            font-family: 'Mitr', sans-serif; 
+            color: #14532d;
+        }
+
+        /* Mascot Speech Bubble */
+        .elephant-bubble {
+            background: #ffffff;
+            border: 3px solid #f472b6;
+            border-radius: 20px;
+            box-shadow: 4px 4px 0px #fce7f3;
+            position: relative;
+        }
+
+        .elephant-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: 30px;
+            border-width: 15px 15px 0;
+            border-style: solid;
+            border-color: #f472b6 transparent;
+        }
+
+        /* Scrollbar styles for slides and chat */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="min-height-screen flex flex-col p-4 md:p-6 text-gray-800">
+
+    <!-- Header Banner -->
+    <header class="max-w-7xl w-full mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 mb-6 bg-white border-4 border-emerald-400 p-4 rounded-2xl shadow-md">
+        <div class="flex items-center gap-4">
+            <div class="bg-pink-100 p-2.5 rounded-2xl border-2 border-pink-400">
+                <i class="fa-solid fa-seedling text-3xl text-emerald-600 animate-bounce"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold text-emerald-800 flex items-center gap-2">
+                    ห้องเรียนวิทย์คิดสร้างสรรค์ ป.4
+                </h1>
+                <p class="text-sm md:text-base text-emerald-600 font-medium">ตะลุยโลกสีเขียวมหัศจรรย์ พร้อมผู้ช่วย AI "น้องชมพู" 🐘✨</p>
+            </div>
+        </div>
+        <!-- API Status / Tone Control -->
+        <div class="flex items-center gap-3 bg-emerald-50 px-4 py-2 rounded-xl border border-emerald-200">
+            <button onclick="toggleSound()" id="soundBtn" class="flex items-center gap-2 text-sm text-emerald-700 font-semibold hover:text-emerald-800 transition">
+                <i id="soundIcon" class="fa-solid fa-volume-high text-lg"></i>
+                <span>เปิดเสียงเอฟเฟกต์</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace Layout -->
+    <main class="max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 flex-grow">
+        
+        <!-- LEFT: Presentation Slide Deck Panel (7 Columns) -->
+        <section class="lg:col-span-7 flex flex-col gap-4">
+            
+            <!-- Slide Controller & Progress Indicator -->
+            <div class="flex items-center justify-between bg-white px-5 py-3 rounded-2xl shadow border-2 border-emerald-200">
+                <div class="flex items-center gap-2">
+                    <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1.5 rounded-full" id="slideBadge">
+                        สไลด์ 1 / 12
+                    </span>
+                    <span class="text-gray-500 text-sm font-semibold" id="slideTitleText">พืชคืออะไร?</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="prevSlide()" class="p-2 bg-emerald-100 text-emerald-700 hover:bg-emerald-200 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed" id="prevBtn" title="สไลด์ก่อนหน้า">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <button onclick="nextSlide()" class="p-2 bg-emerald-500 text-white hover:bg-emerald-600 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed" id="nextBtn" title="สไลด์ถัดไป">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- The Slide Window Frame -->
+            <div class="bg-white rounded-3xl overflow-hidden shadow-xl border-4 border-emerald-400 relative flex-grow min-h-[500px] flex flex-col justify-between p-6 md:p-10" id="slideFrame">
+                
+                <!-- Slide 1: Title Slide -->
+                <div class="slide-element hidden flex-col items-center justify-center text-center h-full gap-4" data-index="1" data-title="หน้าแรก: พืชคืออะไร">
+                    <div class="w-48 h-48 mb-2">
+                        <img alt="น้องชมพู" class="w-full h-full object-contain" src="https://media.craiyon.com/2025-09-08/ErtvqiGvSvSaKWGX4JvIcw.webp" onerror="this.src='https://placehold.co/200x200/fbcfe8/db2777?text=NongChompoo'">
+                    </div>
+                    <h2 class="text-4xl md:text-5xl font-bold text-emerald-700">พืชคืออะไร?</h2>
+                    <p class="text-xl md:text-2xl text-emerald-600 font-medium">มาตะลุยโลกสีเขียวสดใสไปกับ "น้องชมพู" กันเลย!</p>
+                    <div class="elephant-bubble px-5 py-3 text-pink-600 font-semibold max-w-lg text-sm md:text-base">
+                        สวัสดีจ้าเพื่อนๆ ป.4 วันนี้พี่ช้าง "น้องชมพู" จะพาไปรู้จักพืชกันแบบสนุกสุดๆ เลย! 🐘✨
+                    </div>
+                </div>
+
+                <!-- Slide 2: What is a Plant? -->
+                <div class="slide-element hidden flex-col justify-between h-full gap-4" data-index="2" data-title="พืชคืออะไรกันนะ?">
+                    <h2 class="text-3xl font-bold text-emerald-800 border-b-4 border-dashed border-emerald-400 pb-2">พืชคืออะไรกันนะ?</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center flex-grow">
+                        <div class="space-y-3">
+                            <div class="elephant-bubble px-4 py-2.5 text-pink-600 font-semibold text-sm">
+                                พืชเป็นสิ่งมีชีวิตที่มีความมหัศจรรย์มากเลยนะ!
+                            </div>
+                            <ul class="space-y-2 text-sm md:text-base">
+                                <li class="flex items-start gap-2">
+                                    <span class="text-emerald-500 font-bold">🌱</span>
+                                    <span><strong>สร้างอาหารเองได้:</strong> ใช้ใบไม้สีเขียวปรุงอาหาร ไม่ต้องกินสัตว์อื่น</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-emerald-500 font-bold">🌱</span>
+                                    <span><strong>เคลื่อนที่ไม่ได้:</strong> ยึดอยู่กับดินแต่เอนตัวหาแสงแดดได้นะ</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-emerald-500 font-bold">🌱</span>
+                                    <span><strong>มีการเจริญเติบโต:</strong> ค่อยๆ งอกออกมาจากเมล็ดกลายเป็นต้นใหญ่</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-emerald-500 font-bold">🌱</span>
+                                    <span><strong>ตอบสนองต่อสิ่งเร้า:</strong> รับรู้แสงแดด น้ำ และการสัมผัสได้ดีมาก</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="h-64 rounded-2xl overflow-hidden border-2 border-emerald-200 bg-emerald-50">
+                            <img alt="Nong Chompoo thinking" class="w-full h-full object-contain" src="https://img.freepik.com/premium-vector/cartoon-illustration-design-cute-kawaii-elephant-having-idea-with-light-bulb-hand_279155-1191.jpg" onerror="this.src='https://placehold.co/300x250/f0fdf4/16a34a?text=Plants'">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 3: Basic Needs -->
+                <div class="slide-element hidden flex-col justify-between h-full gap-4" data-index="3" data-title="สิ่งที่พืชต้องการ">
+                    <h2 class="text-3xl font-bold text-emerald-800 border-b-4 border-dashed border-emerald-400 pb-2">สิ่งที่พืชต้องการ (ปัจจัยการดำรงชีวิต)</h2>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 flex-grow my-2">
+                        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-xl p-3 text-center flex flex-col items-center justify-center">
+                            <i class="fa-solid fa-sun text-yellow-500 text-3xl mb-2"></i>
+                            <h3 class="font-bold text-emerald-800 text-sm">แสงแดด</h3>
+                            <p class="text-xs text-gray-600 mt-1">แหล่งพลังงานหลักในการปรุงอาหาร</p>
+                        </div>
+                        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-xl p-3 text-center flex flex-col items-center justify-center">
+                            <i class="fa-solid fa-droplet text-blue-500 text-3xl mb-2"></i>
+                            <h3 class="font-bold text-emerald-800 text-sm">น้ำ</h3>
+                            <p class="text-xs text-gray-600 mt-1">ช่วยลำเลียงสารอาหารและให้ความชุ่มชื่น</p>
+                        </div>
+                        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-xl p-3 text-center flex flex-col items-center justify-center">
+                            <i class="fa-solid fa-wind text-sky-400 text-3xl mb-2"></i>
+                            <h3 class="font-bold text-emerald-800 text-sm">อากาศ</h3>
+                            <p class="text-xs text-gray-600 mt-1">ใช้ในการหายใจและสร้างแป้ง</p>
+                        </div>
+                        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-xl p-3 text-center flex flex-col items-center justify-center">
+                            <i class="fa-solid fa-mountain text-amber-600 text-3xl mb-2"></i>
+                            <h3 class="font-bold text-emerald-800 text-sm">แร่ธาตุ</h3>
+                            <p class="text-xs text-gray-600 mt-1">วิตามินบำรุงในดินที่รากดูดซับ</p>
+                        </div>
+                    </div>
+                    <div class="elephant-bubble px-4 py-2 text-pink-600 font-semibold text-sm">
+                        ถ้าน้องพืชขาดปัจจัยเหล่านี้ไป น้องจะเหี่ยวเฉาและไม่สามารถเติบโตได้นะเพื่อนๆ!
+                    </div>
+                </div>
+
+                <!-- Slide 4: Plant Parts Overview -->
+                <div class="slide-element hidden flex-col justify-between h-full gap-4" data-index="4" data-title="ส่วนประกอบสำคัญของพืช">
+                    <h2 class="text-3xl font-bold text-emerald-800 border-b-4 border-dashed border-emerald-400 pb-2">ส่วนประกอบสำคัญของพืช</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center flex-grow">
+                        <div class="h-64 rounded-2xl overflow-hidden border-2 border-emerald-200 bg-emerald-50">
+                            <img alt="Plant anatomy" class="w-full h-full object-contain" src="https://www.vedantu.com/seo/content-images/6c01e624-c37c-46b2-825d-fb785056ea9a_2..png" onerror="this.src='https://placehold.co/300x250/e0f2fe/0369a1?text=Structure'">
+                        </div>
+                        <div>
+                            <div class="elephant-bubble px-4 py-2 text-pink-600 font-semibold text-xs mb-2">
+                                แต่ละส่วนของต้นไม้มีบทบาทสำคัญต่างกันมากเลยนะ!
+                            </div>
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-1.5 text-xs md:text-sm">
+                                <p><strong>1. ราก:</strong> ยึดลำต้นให้อยู่กับดินและคอยดูดซึมอาหาร</p>
+                                <p><strong>2. ลำต้น:</strong> คอยพยุงและลำเลียงสารอาหารขึ้นไปด้านบน</p>
+                                <p><strong>3. ใบ:</strong> เปรียบเสมือนห้องครัวคอยปรุงอาหารด้วยแสงแดด</p>
+                                <p><strong>4. ดอก:</strong> สร้างสีสันเพื่อล่อแมลงมาช่วยในการผสมพันธุ์</p>
+                                <p><strong>5. ผลและเมล็ด:</strong> ช่วยกระจายขยายสายพันธุ์ต่อไป</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 5: The Roots -->
+                <div class="slide-element hidden flex-col justify-between h-full gap-4" data-index="5" data-title="1. ราก: ผู้ดูดซึมใต้ดิน">
+                    <h2 class="text-3xl font-bold text-emerald-800 border-b-4 border-dashed border-emerald-400 pb-2">1. ราก: ผู้ทำงานเบื้องหลังใต้ดิน</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center flex-grow">
+                        <div class="space-y-3 text-sm">
+                            <div class="elephant-bubble px-4 py-2 text-pink-600 font-semibold">
+                                รากทำงานหนักอยู่ใต้ผืนดินที่ไม่มีใครเห็น!
+                            </div>
+                            <ul class="space-y-2">
+                                <li>📌 <strong>ยึดเกาะลำต้น:</strong> ลมพัดแรงแค่ไหนก็ยังตั้งตรงได้อย่างปลอดภัย</li>
+                                <li>📌 <strong>ดูดน้ำและแร่ธาตุ:</strong> ส่งน้ำขึ้นไปยังกิ่งก้านใบเพื่อเลี้ยงชีวิต</li>
+                                <li>📌 <strong>ประเภทของราก:</strong> มีทั้งรากแก้ว (แข็งแรงดิ่งลึก), รากแขนง (แตกไปด้านข้าง), และรากฝอย (เส้นเล็กๆ ฝอยยึดหน้าดิน)</li>
+                            </ul>
+                        </div>
+                        <div class="h-64 rounded-2xl overflow-hidden border-2 border-emerald-200 bg-emerald-50">
+                            <img alt="Roots illustration" class="w-full h-full object-cover" src="https://kids.mongabay.com/wp-content/uploads/2022/12/mycorrhizal-network-1-1024x683.jpg" onerror="this.src='https://placehold.co/300x250/fbcfe8/be185d?text=Roots'">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 6: The Stem -->
+                <div class="slide-element hidden flex-col justify-between h-full gap-4" data-index="6" data-title="2. ลำต้น: ท่อส่งน้ำมหัศจรรย์">
+                    <h2 class="text-3xl font-bold text-emerald-800 border-b-4 border-dashed border-emerald-400 pb-2">2. ลำต้น: ท่อลำเลียงด่วนพิเศษ</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center flex-grow">
+                        <div class="h-64 rounded-2xl overflow-hidden border-2 border-emerald-200 bg-emerald-50">
+                            <img alt="Stem transport" class="w-full h-full object-contain" src="https://scienceshifu.com/wp-content/uploads/2020/12/Movement-of-water-in-the-plant.png" onerror="this.src='https://placehold.co/300x250/f0fdf4/16a34a?text=Stem'">
+                        </div>
+                        <div class="space-y-3 text-sm">
+                            <div class="elephant-bubble px-4 py-2 text-pink-600 font-semibold">
+                                ลำต้นเปรียบเสมือนลิฟต์ขนส่งความเร็วสูงในตึกเลยนะ!
+                            </div>
+                            <ul class="space-y-2">
+                                <li>🏗️ <strong>ชูกิ่งก้านใบ:</strong> ดันส่วนต่างๆ ขึ้นสู่ที่สูงเพื่อรับแสงแดด</li>
+                                <li>🏗️ <strong>ระบบท่อลำเลียงที่สำคัญ:</strong>
+                                    <ul class="pl-4 list-disc mt-1 space-y-1">
+                                        <li><strong>ท่อลำเลียงน้ำ (Xylem):</strong> ขนส่งน้ำและแร่ธาตุขึ้นข้างบนเท่านั้น</li>
+                                        <li><strong>ท่อลำเลียงอาหาร (Phloem):</strong> ขนส่งอาหารจากใบพืชไปสู่จุดต่างๆ ทั่วต้น</li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 7: The Leaves -->
+                <div class="slide-element hidden flex-col justify-between h-full gap-4" data-index="7" data-title="3. ใบ: ห้องครัวสีเขียว">
+                    <h2 class="text-3xl font-bold text-emerald-800 border-b-4 border-dashed border-emerald-400 pb-2">3. ใบ: โรงงานครัวสุดแสนอร่อย</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center flex-grow">
+                        <div class="space-y-3 text-sm">
+                            <div class="elephant-bubble px-4 py-2 text-pink-600 font-semibold">
+                                ใบพืชมีสีเขียวสดใสเพราะสารสีสุดมหัศจรรย์นะ!
+                            </div>
+                            <p>ใบไม้ส่วนใหญ่มีสารที่ชื่อว่า <strong>คลอโรฟิลล์ (Chlorophyll)</strong> คอยรับพลังงานจากแสงแดดมาเปลี่ยนเป็นอาหารหวานๆ ของต้นไม้</p>
+                            <p>นอกจากนี้หลังใบยังมี <strong>"ปากใบ" (Stomata)</strong> เล็กๆ คอยแลกเปลี่ยนลมหายใจและระบายน้ำด้วยจ้า</p>
+                        </div>
+                        <div class="h-64 rounded-2xl overflow-hidden border-2 border-emerald-200 bg-emerald-50">
+                            <img alt="Green leaf in sun" class="w-full h-full object-cover" src="https://libraryforkids.com/wp-content/uploads/2020/08/plants_in_sun.gif" onerror="this.src='https://placehold.co/300x250/bbf7d0/15803d?text=Leaves'">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 8: Photosynthesis -->
+                <div class="slide-element hidden flex-col justify-between h-full gap-4" data-index="8" data-title="การสังเคราะห์ด้วยแสง">
+                    <h2 class="text-3xl font-bold text-emerald-800 border-b-4 border-dashed border-emerald-400 pb-2">กระบวนการสังเคราะห์ด้วยแสง</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center flex-grow">
+                        <div class="h-64 rounded-2xl overflow-hidden border-2 border-emerald-200 bg-emerald-50">
+                            <img alt="Photosynthesis diagram" class="w-full h-full object-contain" src="https://cdn2.momjunction.com/wp-content/uploads/2021/05/Photosynthesis-For-Kids-Definition-Process-Diagram-And-Facts.jpg.webp" onerror="this.src='https://placehold.co/300x250/f0fdf4/16a34a?text=Photosynthesis'">
+                        </div>
+                        <div class="space-y-3 text-xs md:text-sm">
+                            <div class="elephant-bubble px-4 py-2 text-pink-600 font-semibold">
+                                นี่คือวิธีกระบวนการปรุงอาหารสูตรลับของโลก!
+                            </div>
+                            <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-3 text-center">
+                                <p class="font-bold text-emerald-800">สูตรอาหารง่ายๆ:</p>
+                                <p class="text-gray-700 italic mt-1">น้ำ + คาร์บอนไดออกไซด์ <br> ➡️ [แสงแดด + คลอโรฟิลล์] ➡️ <br> น้ำตาลแป้ง + ออกซิเจน</p>
+                            </div>
+                            <p><strong>น้ำตาล:</strong> จะเปลี่ยนไปสะสมเป็นแป้งคอยหล่อเลี้ยงต้นพืช</p>
+                            <p><strong>แก๊สออกซิเจน:</strong> คือของขวัญแสนบริสุทธิ์ที่ปล่อยออกมาให้เราได้ใช้หายใจกัน</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 9: The Flower -->
+                <div class="slide-element hidden flex-col justify-between h-full gap-4" data-index="9" data-title="4. ดอก: สีสันสืบพันธุ์">
+                    <h2 class="text-3xl font-bold text-emerald-800 border-b-4 border-dashed border-emerald-400 pb-2">4. ดอก: ชุดสวยล่อใจแมลง</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center flex-grow">
+                        <div class="space-y-3 text-sm">
+                            <div class="elephant-bubble px-4 py-2 text-pink-600 font-semibold">
+                                ดอกไม้มีกลิ่นหอมและสีที่สดเพื่อเป้าหมายอันยิ่งใหญ่นะ!
+                            </div>
+                            <p><strong>หน้าที่หลัก:</strong> การสืบพันธุ์เพื่อคงไว้ซึ่งครอบครัวต้นไม้</p>
+                            <ul class="list-disc pl-4 space-y-1">
+                                <li>ล่อแมลง เช่น ผึ้ง ผีเสื้อ ให้มาดูดน้ำหวานและพกละอองเกสรตัวผู้ไปผสม</li>
+                                <li>สร้างความหลากหลายให้พืชชนิดใหม่ๆ แข็งแรงยิ่งขึ้น</li>
+                            </ul>
+                        </div>
+                        <div class="h-64 rounded-2xl overflow-hidden border-2 border-emerald-200 bg-emerald-50">
+                            <img alt="Flower anatomy" class="w-full h-full object-contain" src="https://i.ytimg.com/vi/c5v6z-PqEOY/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLAjH01eblxf_ePjrbtDCy9Oxcxv0g" onerror="this.src='https://placehold.co/300x250/ffe4e6/be123c?text=Flower'">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 10: Fruit and Seeds -->
+                <div class="slide-element hidden flex-col justify-between h-full gap-4" data-index="10" data-title="5. ผลและเมล็ด: การขยายพันธุ์">
+                    <h2 class="text-3xl font-bold text-emerald-800 border-b-4 border-dashed border-emerald-400 pb-2">5. ผลและเมล็ด: ความหวังต้นกล้าสายใยชีวิต</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center flex-grow">
+                        <div class="h-64 rounded-2xl overflow-hidden border-2 border-emerald-200 bg-emerald-50">
+                            <img alt="Fruit and seeds" class="w-full h-full object-contain" src="https://i.ytimg.com/vi/6RYRbWDFeLI/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLAkrM7S4zhvrms2v4_xYOORk1xdFQ" onerror="this.src='https://placehold.co/300x250/fef3c7/d97706?text=Seeds'">
+                        </div>
+                        <div class="space-y-3 text-sm">
+                            <div class="elephant-bubble px-4 py-2 text-pink-600 font-semibold">
+                                ในผลไม้รสหวานซ่อนชีวิตใหม่ที่พร้อมเติบโตไว้ล่ะ!
+                            </div>
+                            <ul class="space-y-2">
+                                <li>🍎 <strong>เนื้อผลไม้:</strong> นุ่มหวาน ล่อให้คนหรือสัตว์กิน เพื่อพกเมล็ดไปโยนทิ้งไกลๆ</li>
+                                <li>🌱 <strong>เมล็ดพืช:</strong> มีต้นอ่อนเบบี๋จิ๋วนอนหลับอย่างมีความสุขข้างในเพื่อรอจังหวะ</li>
+                                <li>💧 เมื่อเมล็ดได้รับดิน น้ำ และอุณหภูมิที่พอดีก็จะงอกแตกตัวเป็นต้นกล้าต้นใหม่ทันที!</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 11: Types of Plants -->
+                <div class="slide-element hidden flex-col justify-between h-full gap-4" data-index="11" data-title="ประเภทของพืช">
+                    <h2 class="text-3xl font-bold text-emerald-800 border-b-4 border-dashed border-emerald-400 pb-2">ประเภทของพืชในโลกสีเขียว</h2>
+                    <div class="grid grid-cols-2 gap-4 flex-grow my-2">
+                        <div class="border-2 border-emerald-200 bg-emerald-50 p-3 rounded-2xl text-center flex flex-col items-center">
+                            <div class="h-32 w-full rounded-xl overflow-hidden mb-2">
+                                <img alt="Non flowering plants" class="w-full h-full object-cover" src="https://i.ytimg.com/vi/zOHGJmiDHno/hqdefault.jpg?sqp=-oaymwEmCOADEOgC8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGFQgZChlMA8=&rs=AOn4CLCWUg6dpMaT8he8l_WD9GZrLPYv8Q" onerror="this.src='https://placehold.co/150x100/ecfdf5/047857?text=Moss'">
+                            </div>
+                            <h3 class="font-bold text-emerald-800 text-sm">พืชไม่มีดอก</h3>
+                            <p class="text-xs text-gray-600 mt-1">ขยายพันธุ์โดยใช้สปอร์ปลิวไปตามลม เช่น มอส เฟิร์น สน</p>
+                        </div>
+                        <div class="border-2 border-pink-200 bg-pink-50/50 p-3 rounded-2xl text-center flex flex-col items-center">
+                            <div class="h-32 w-full rounded-xl overflow-hidden mb-2">
+                                <img alt="Flowering plants" class="w-full h-full object-cover" src="https://media.craiyon.com/2025-09-08/ErtvqiGvSvSaKWGX4JvIcw.webp" onerror="this.src='https://placehold.co/150x100/fdf2f8/be185d?text=Flower+Plant'">
+                            </div>
+                            <h3 class="font-bold text-pink-800 text-sm">พืชดอก</h3>
+                            <p class="text-xs text-gray-600 mt-1">ใช้ดอกในการสร้างเมล็ดเพื่อสืบทอดครอบครัว เช่น กุหลาบ ทานตะวัน</p>
+                        </div>
+                    </div>
+                    <div class="elephant-bubble px-4 py-2 text-pink-600 font-semibold text-xs">
+                        น้องๆ ลองสังเกตรอบบ้านดูสิครับว่าต้นไม้แถวบ้านจัดอยู่กลุ่มพืชดอกหรือไม่มีดอกเอ่ย? 🌺🌲
+                    </div>
+                </div>
+
+                <!-- Slide 12: Conclusion -->
+                <div class="slide-element hidden flex-col items-center justify-center text-center h-full gap-4" data-index="12" data-title="หน้าสุดท้าย: สรุปความรู้">
+                    <h2 class="text-4xl font-heading font-bold text-emerald-700">เก่งมากเลยเพื่อนๆ ป.4!</h2>
+                    <div class="w-36 h-36">
+                        <img alt="Nong Chompoo waving goodbye" class="w-full h-full object-contain" src="https://i.graphicmama.com/resources/toons/elephnat-baby/13565/siteBigWatermarkedImages/baby-elephant-vector-cartoon-character-waving-for-goodbye-with-a-hand.jpg" onerror="this.src='https://placehold.co/150x150/fbcfe8/db2777?text=NongChompoo'">
+                    </div>
+                    <div class="elephant-bubble px-5 py-3 text-pink-600 font-semibold max-w-lg text-sm md:text-base">
+                        วันนี้เราเรียนรู้พืชใบเขียวกันแบบจัดเต็มเลยครับ! หวังว่าจะรักษ์ป่าไม้และเข้าใจวิทยาศาสตร์มากขึ้นนะครับ แป๋นๆ! 🐘💚
+                    </div>
+                    <p class="text-emerald-700 font-bold text-base md:text-lg">มีตรงไหนที่อยากให้น้องชมพูติวเพิ่มให้อีกไหมจ๊ะ?</p>
+                </div>
+
+                <!-- Slide Progress Bar inside the slide frame -->
+                <div class="mt-4 pt-3 border-t border-emerald-100 flex items-center justify-between text-xs text-gray-400">
+                    <span>วิชาวิทยาศาสตร์และเทคโนโลยี ชั้นประถมศึกษาปีที่ 4</span>
+                    <div class="w-32 bg-gray-200 h-2.5 rounded-full overflow-hidden">
+                        <div id="progressBar" class="bg-emerald-500 h-full transition-all duration-300" style="width: 8.33%;"></div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- RIGHT: Interactive AI Side Panel (5 Columns) -->
+        <section class="lg:col-span-5 flex flex-col bg-white rounded-3xl shadow-xl border-4 border-emerald-400 overflow-hidden min-h-[550px]">
+            
+            <!-- Navigation Tabs for AI features -->
+            <div class="grid grid-cols-3 bg-emerald-50 border-b border-emerald-200">
+                <button onclick="switchTab('chat')" id="tab-chat" class="py-3 text-center text-sm font-heading font-bold transition border-b-4 border-pink-500 text-pink-700">
+                    <i class="fa-solid fa-comments mr-1.5"></i>ถามน้องชมพู
+                </button>
+                <button onclick="switchTab('quiz')" id="tab-quiz" class="py-3 text-center text-sm font-heading font-bold transition border-b-4 border-transparent text-gray-500 hover:text-emerald-700">
+                    <i class="fa-solid fa-gamepad mr-1.5"></i>ควิซวิทย์ AI
+                </button>
+                <button onclick="switchTab('imagine')" id="tab-imagine" class="py-3 text-center text-sm font-heading font-bold transition border-b-4 border-transparent text-gray-500 hover:text-emerald-700">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>เสกพืชในฝัน
+                </button>
+            </div>
+
+            <!-- Tab Contents Container -->
+            <div class="p-5 flex-grow flex flex-col justify-between overflow-y-auto">
+                
+                <!-- TAB 1: Chatbot (Ask Nong Chompoo) -->
+                <div id="content-chat" class="flex flex-col h-full gap-4">
+                    <div class="bg-pink-50 border border-pink-200 rounded-2xl p-3 flex gap-3 items-start text-xs md:text-sm">
+                        <div class="bg-pink-400 text-white p-2 rounded-full flex-shrink-0">
+                            <i class="fa-solid fa-elephant text-lg"></i>
+                        </div>
+                        <div>
+                            <span class="font-bold text-pink-700 font-heading block">น้องชมพูรายงานตัว!</span>
+                            สงสัยตรงไหนเกี่ยวกับพืชพิมพ์ถามได้เลย พี่ช้างพร้อมอธิบายภาษา ป.4 แบบเข้าใจง่ายๆ จ้า! 🐘💡
+                        </div>
+                    </div>
+                    
+                    <!-- Chat Log Display Area -->
+                    <div id="chatHistory" class="flex-grow overflow-y-auto max-h-[300px] border border-gray-100 rounded-xl p-3 space-y-3 bg-slate-50 text-sm">
+                        <div class="flex items-start gap-2">
+                            <div class="bg-pink-100 text-pink-700 text-xs px-2 py-1 rounded-md font-bold flex-shrink-0">ชมพู 🐘</div>
+                            <div class="bg-white px-3 py-1.5 rounded-lg border border-pink-100 shadow-sm max-w-[85%]">
+                                ปากใบคืออะไรจ๊ะ? คลอโรฟิลล์สำคัญยังไง? พิมพ์ถามมาเล้ยย แป๋นๆ!
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input Form -->
+                    <div class="flex gap-2 items-center">
+                        <input type="text" id="chatInput" placeholder="ถามน้องชมพู เช่น 'รากพืชกินน้ำยังไงจ๊ะ?'" class="flex-grow border-2 border-emerald-300 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400 focus:border-transparent">
+                        <button onclick="sendChatMessage()" id="sendChatBtn" class="bg-pink-500 hover:bg-pink-600 text-white rounded-xl px-4 py-2.5 transition text-sm font-bold flex items-center justify-center">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAB 2: AI Quiz Challenge -->
+                <div id="content-quiz" class="hidden flex-col h-full gap-4">
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 flex gap-3 items-start text-xs md:text-sm mb-2">
+                        <div class="bg-emerald-400 text-white p-2 rounded-full flex-shrink-0">
+                            <i class="fa-solid fa-circle-question text-lg"></i>
+                        </div>
+                        <div>
+                            <span class="font-bold text-emerald-700 font-heading block">AI ควิซบอสติวพืช!</span>
+                            ท้าพิสูจน์ความเข้าใจ ให้สมองสุดฉลาดวิเคราะห์คำถามแปลกใหม่ไม่ซ้ำกัน สุ่มได้ตลอดนะจ๊ะ! 🧠✨
+                        </div>
+                    </div>
+
+                    <!-- Quiz Area -->
+                    <div id="quizContainer" class="flex-grow flex flex-col justify-center gap-4">
+                        <div class="text-center py-6" id="quizLoadingState">
+                            <p class="text-gray-500 text-sm font-semibold mb-3">กดปุ่มด้านล่างเพื่อเริ่มสร้างเกมควิซอัจฉริยะจาก Gemini AI!</p>
+                            <button onclick="generateQuiz()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-6 py-2.5 rounded-xl text-sm transition shadow-lg inline-flex items-center gap-2">
+                                <i class="fa-solid fa-cube animate-spin"></i> สุ่มควิซความรู้ใหม่
+                            </button>
+                        </div>
+
+                        <!-- Active Quiz Details (Hidden initially) -->
+                        <div id="quizActiveState" class="hidden flex-col gap-3">
+                            <div class="bg-emerald-100 text-emerald-800 text-xs px-3 py-1.5 rounded-lg font-bold w-fit mb-1">
+                                📑 คำถามวิชาวิทย์ ป.4
+                            </div>
+                            <h3 id="quizQuestion" class="font-bold text-base text-gray-800"></h3>
+                            
+                            <!-- Options Grid -->
+                            <div class="grid grid-cols-1 gap-2.5 mt-2" id="quizOptionsContainer">
+                                <!-- Generated Dynamically -->
+                            </div>
+
+                            <!-- Feedback Area -->
+                            <div id="quizFeedback" class="hidden p-3 rounded-xl border font-semibold text-sm transition-all duration-300">
+                                <!-- Feedback text -->
+                            </div>
+
+                            <div class="flex justify-end mt-2">
+                                <button onclick="generateQuiz()" class="text-xs text-emerald-600 hover:text-emerald-700 font-bold flex items-center gap-1.5">
+                                    <i class="fa-solid fa-rotate-right"></i> สุ่มคำถามใหม่
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: Imagen Fantasy Plant Creator -->
+                <div id="content-imagine" class="hidden flex-col h-full gap-4">
+                    <div class="bg-purple-50 border border-purple-200 rounded-2xl p-3 flex gap-3 items-start text-xs md:text-sm">
+                        <div class="bg-purple-400 text-white p-2 rounded-full flex-shrink-0">
+                            <i class="fa-solid fa-seedling text-lg"></i>
+                        </div>
+                        <div>
+                            <span class="font-bold text-purple-700 font-heading block">เสกพืชพันธุ์ใหม่ด้วย Imagen 4!</span>
+                            พิมพ์คำจำกัดความสุดประหลาด แล้วมาดูกันว่า AI จะเสกดอกไม้หรือต้นไม้ในฝันของน้องๆ ออกมาเป็นอย่างไร! 🌸🔮
+                        </div>
+                    </div>
+
+                    <div class="flex-grow flex flex-col gap-3">
+                        <div class="space-y-1.5">
+                            <label for="imaginePrompt" class="text-xs font-bold text-purple-700 block">ระบุคำบรรยายพืชในจินตนาการ (ภาษาไทย/อังกฤษ):</label>
+                            <textarea id="imaginePrompt" rows="2" placeholder="ตัวอย่าง: ต้นไม้วิ่งได้ที่มีผลส่องแสงเหมือนดวงดาว สไตล์การ์ตูนสดใสน่ารัก" class="w-full border-2 border-purple-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent"></textarea>
+                        </div>
+
+                        <!-- Result Display Box -->
+                        <div id="imagineResultContainer" class="border-2 border-dashed border-purple-200 rounded-2xl flex items-center justify-center p-2 bg-slate-50 min-h-[200px] relative overflow-hidden">
+                            <div id="imaginePlaceholder" class="text-center text-xs text-gray-400 p-4">
+                                <i class="fa-regular fa-image text-3xl mb-2 text-purple-300 block animate-pulse"></i>
+                                สรวงสวรรค์ทางศิลปะยังว่างเปล่า เขียนอธิบายแล้วกดปุ่มด้านล่างเพื่อเนรมิตภาพกันเลย!
+                            </div>
+                            <img id="imagineResultImage" class="hidden w-full h-auto max-h-[220px] object-contain rounded-xl shadow-md transition-all duration-500" alt="พืชจินตนาการ">
+                            
+                            <!-- Loading overlay -->
+                            <div id="imagineLoading" class="hidden absolute inset-0 bg-white/95 flex flex-col items-center justify-center text-center p-4">
+                                <i class="fa-solid fa-wand-magic text-3xl text-purple-500 animate-spin mb-2"></i>
+                                <span class="text-xs text-purple-700 font-bold" id="imagineLoadingText">พี่ช้างน้องชมพูกำลังระบายสีวิเศษ...</span>
+                            </div>
+                        </div>
+
+                        <button onclick="generateFantasyPlant()" id="imagineBtn" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2.5 rounded-xl text-sm transition shadow-lg flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paintbrush"></i> เนรมิตภาพพืชแฟนตาซี
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Footer indicator -->
+            <div class="bg-gray-50 border-t border-gray-100 p-3 text-center text-[10px] text-gray-400 flex items-center justify-center gap-1">
+                <span>ระบบสนับสนุนการเรียนรู้อัจฉริยะ Gemini API Integration</span>
+                <i class="fa-solid fa-circle-check text-emerald-500"></i>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        // Slides and UI State management
+        let currentSlide = 1;
+        const totalSlides = 12;
+        let activeTab = 'chat';
+        let soundEnabled = false; // Off by default to respect browser autoplay rules
+
+        // Global Synth for retro sound effects
+        const synth = new Tone.Synth().toDestination();
+
+        // Initialize App
+        window.onload = function() {
+            showSlide(currentSlide);
+            setupTone();
+        };
+
+        // Cute sound player helper
+        function playCuteSound(type) {
+            if (!soundEnabled) return;
+            try {
+                // Ensure audio context is running
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const now = Tone.now();
+                if (type === 'click') {
+                    synth.triggerAttackRelease("E5", "16n", now);
+                } else if (type === 'next') {
+                    synth.triggerAttackRelease("A5", "8n", now);
+                } else if (type === 'correct') {
+                    synth.triggerAttackRelease("C6", "16n", now);
+                    setTimeout(() => synth.triggerAttackRelease("E6", "8n"), 100);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease("F4", "8n", now);
+                } else if (type === 'magic') {
+                    synth.triggerAttackRelease("D5", "16n", now);
+                    setTimeout(() => synth.triggerAttackRelease("G5", "16n"), 100);
+                    setTimeout(() => synth.triggerAttackRelease("B5", "8n"), 200);
+                }
+            } catch (e) {
+                console.warn("Sound play failed", e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const soundIcon = document.getElementById('soundIcon');
+            const soundBtn = document.getElementById('soundBtn');
+            if (soundEnabled) {
+                Tone.start();
+                soundIcon.className = "fa-solid fa-volume-high text-lg text-emerald-600";
+                soundBtn.querySelector('span').innerText = "ปิดเสียงเอฟเฟกต์";
+                playCuteSound('click');
+            } else {
+                soundIcon.className = "fa-solid fa-volume-xmark text-lg text-gray-400";
+                soundBtn.querySelector('span').innerText = "เปิดเสียงเอฟเฟกต์";
+            }
+        }
+
+        function setupTone() {
+            // Setup generic volume
+            const vol = new Tone.Volume(-12).toDestination();
+            synth.connect(vol);
+        }
+
+        // Slide Navigation Logic
+        function showSlide(index) {
+            const slides = document.querySelectorAll('.slide-element');
+            slides.forEach(slide => {
+                slide.classList.add('hidden');
+                slide.classList.remove('flex');
+            });
+
+            const activeSlide = document.querySelector(`.slide-element[data-index="${index}"]`);
+            if (activeSlide) {
+                activeSlide.classList.remove('hidden');
+                activeSlide.classList.add('flex');
+                
+                // Set Slide Details
+                document.getElementById('slideBadge').innerText = `สไลด์ ${index} / ${totalSlides}`;
+                document.getElementById('slideTitleText').innerText = activeSlide.getAttribute('data-title');
+                
+                // Progress Bar
+                const percentage = (index / totalSlides) * 100;
+                document.getElementById('progressBar').style.width = `${percentage}%`;
+
+                // Button State Control
+                document.getElementById('prevBtn').disabled = (index === 1);
+                document.getElementById('nextBtn').disabled = (index === totalSlides);
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides) {
+                currentSlide++;
+                showSlide(currentSlide);
+                playCuteSound('next');
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 1) {
+                currentSlide--;
+                showSlide(currentSlide);
+                playCuteSound('click');
+            }
+        }
+
+        // Tab Switcher
+        function switchTab(tabId) {
+            playCuteSound('click');
+            
+            // Hide all tab contents
+            document.getElementById('content-chat').classList.add('hidden');
+            document.getElementById('content-quiz').classList.add('hidden');
+            document.getElementById('content-imagine').classList.add('hidden');
+
+            document.getElementById('content-' + tabId).classList.remove('hidden');
+            document.getElementById('content-' + tabId).classList.add('flex');
+
+            // Reset tab styles
+            document.getElementById('tab-chat').className = "py-3 text-center text-sm font-heading font-bold transition border-b-4 border-transparent text-gray-500 hover:text-emerald-700";
+            document.getElementById('tab-quiz').className = "py-3 text-center text-sm font-heading font-bold transition border-b-4 border-transparent text-gray-500 hover:text-emerald-700";
+            document.getElementById('tab-imagine').className = "py-3 text-center text-sm font-heading font-bold transition border-b-4 border-transparent text-gray-500 hover:text-emerald-700";
+
+            // Set active styles
+            const activeTabBtn = document.getElementById('tab-' + tabId);
+            if (tabId === 'chat') {
+                activeTabBtn.className = "py-3 text-center text-sm font-heading font-bold transition border-b-4 border-pink-500 text-pink-700";
+            } else if (tabId === 'quiz') {
+                activeTabBtn.className = "py-3 text-center text-sm font-heading font-bold transition border-b-4 border-emerald-500 text-emerald-700";
+            } else if (tabId === 'imagine') {
+                activeTabBtn.className = "py-3 text-center text-sm font-heading font-bold transition border-b-4 border-purple-500 text-purple-700";
+            }
+            activeTab = tabId;
+        }
+
+        // UTILITIES FOR GEMINI API CONNECTIONS
+        // Exponential backoff logic for handling API throttling and potential errors safely
+        async function fetchWithRetry(url, options, retries = 3, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (res.ok) return res;
+                    if (res.status === 429) {
+                        console.warn(`API Rate limit hit. Retrying in ${delay}ms...`);
+                    } else {
+                        throw new Error(`HTTP Error Status: ${res.status}`);
+                    }
+                } catch (e) {
+                    if (i === retries - 1) throw e;
+                }
+                await new Promise(r => setTimeout(r, delay));
+                delay *= 2;
+            }
+        }
+
+        // Core Text Generation (Nong Chompoo chat)
+        async function askNongChompooGemini(userPrompt) {
+            // Note: API key is kept blank as Canvas provides it in runtime automatically
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const systemPrompt = `คุณคือ "น้องชมพู" ช้างน้อยสีชมพูแสนน่ารัก (การ์ตูนช้างพ่นน้ำเสียงหวาน แป๋นๆ!) 
+หน้าที่ของคุณคือตอบคำถามเรื่อง "พืช" ให้กับเด็กนักเรียนชั้นประถมศึกษาปีที่ 4 (ป.4) ภาษาไทยเท่านั้น 
+หลักเกณฑ์การพูด:
+1. ใช้น้ำเสียงเป็นมิตร ร่าเริง อ่อนหวานและสนุกสนาน มีคำต่อท้ายแสนน่ารัก เช่น "จ้า", "นะจ๊ะ", "แป๋นๆ!", "เพื่อนๆ ป.4" 
+2. อธิบายหลักวิทยาศาสตร์อย่างย่อส่วนด้วยคำอธิบายที่เห็นภาพชัดที่สุด ไม่ยาวเกิน 3-4 ประโยค 
+3. แอบมีเสียงร้องของช้าง "แป๋นๆ!" หรือชวนเพื่อนๆ สังเกตต้นไม้รอบตัวบ้าง`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            const response = await fetchWithRetry(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+            return result.candidates?.[0]?.content?.parts?.[0]?.text || "พี่ชมพูคิดอะไรบางอย่างไม่ออกล่ะ แป๋นๆ ลองถามใหม่อีกทีนะจ๊ะ!";
+        }
+
+        // Dynamic Grade 4 Science Quiz Generation (Gemini Structured Outputs)
+        async function generateQuizGemini() {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const systemPrompt = `คุณคือผู้สร้างเกมส์ข้อสอบวิทยาศาสตร์อัจฉริยะ เรื่อง "พืช (พืชคืออะไร, ปัจจัยการเจริญเติบโต, ลำต้น ราก ใบ ดอก ผล)" สำหรับเด็ก ป.4 
+สร้างคำถามสนุกๆ น่ารัก 1 ข้อ แบบปรนัย (4 ตัวเลือก) และต้องตอบในรูปแบบ JSON ตาม Schema ที่กำหนดเท่านั้น`;
+
+            const promptText = "สร้างคำถามใหม่ 1 ข้อเกี่ยวกับการดำรงชีวิตของพืช หน้าที่ของส่วนประกอบต่างๆ หรือพืชดอก/ไม่มีดอก สำหรับระดับชั้นประถมศึกษาปีที่ 4";
+
+            const payload = {
+                contents: [{ parts: [{ text: promptText }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            question: { type: "STRING", description: "โจทย์คำถามวิทย์ ป.4 สุดสนุก (ภาษาไทย)" },
+                            choices: {
+                                type: "ARRAY",
+                                description: "ตัวเลือกคำตอบ 4 ข้อ",
+                                items: { type: "STRING" }
+                            },
+                            correctIndex: { type: "INTEGER", description: "ตำแหน่งดัชนีของคำตอบที่ถูกต้อง (0 ถึง 3)" },
+                            explanation: { type: "STRING", description: "คำอธิบายเหตุผลสั้นๆ น่ารักๆ แบบเข้าใจง่ายจากช้างน้องชมพู" }
+                        },
+                        required: ["question", "choices", "correctIndex", "explanation"]
+                    }
+                }
+            };
+
+            const response = await fetchWithRetry(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+            const textResponse = result.candidates?.[0]?.content?.parts?.[0]?.text;
+            return JSON.parse(textResponse);
+        }
+
+        // Image Generation for Fantasy Plant (Imagen 4)
+        async function generateImageImagen(description) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`;
+
+            // Translate or enhance prompt to ensure premium/cute aesthetic suited for children's app
+            const enhancedPrompt = `A vivid colorful cartoon digital illustration of a fantasy magical plant. Description: ${description}. Cute, whimsical, vibrant child-friendly educational science theme, soft lighting, 3D render feel, solid clean pastel color background.`;
+
+            const payload = {
+                instances: { prompt: enhancedPrompt },
+                parameters: { "sampleCount": 1 }
+            };
+
+            const response = await fetchWithRetry(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+            if (result.predictions && result.predictions.length > 0 && result.predictions[0].bytesBase64Encoded) {
+                return `data:image/png;base64,${result.predictions[0].bytesBase64Encoded}`;
+            } else {
+                throw new Error("Missing image bytes inside response");
+            }
+        }
+
+
+        // FEATURE 1: ASK NONG CHOMPOO CHATBOT
+        async function sendChatMessage() {
+            const inputEl = document.getElementById('chatInput');
+            const userText = inputEl.value.trim();
+            if (!userText) return;
+
+            // Clear input
+            inputEl.value = '';
+            playCuteSound('click');
+
+            const chatHistory = document.getElementById('chatHistory');
+            
+            // Append User Bubble
+            const userMsgHtml = `
+                <div class="flex items-start gap-2 justify-end">
+                    <div class="bg-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-200 shadow-sm max-w-[85%] text-emerald-900">
+                        ${escapeHTML(userText)}
+                    </div>
+                    <div class="bg-emerald-500 text-white text-xs px-2 py-1 rounded-md font-bold flex-shrink-0">เรา 👦</div>
+                </div>
+            `;
+            chatHistory.insertAdjacentHTML('beforeend', userMsgHtml);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+
+            // Add Loading State for Response
+            const botId = 'bot-msg-' + Date.now();
+            const loadingMsgHtml = `
+                <div class="flex items-start gap-2" id="${botId}">
+                    <div class="bg-pink-100 text-pink-700 text-xs px-2 py-1 rounded-md font-bold flex-shrink-0">ชมพู 🐘</div>
+                    <div class="bg-white px-3 py-1.5 rounded-lg border border-pink-100 shadow-sm max-w-[85%] text-gray-400 italic">
+                        <i class="fa-solid fa-ellipsis animate-bounce"></i> กำลังเคี้ยวหญ้าแล้วคิดแป๊บน้า...
+                    </div>
+                </div>
+            `;
+            chatHistory.insertAdjacentHTML('beforeend', loadingMsgHtml);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+
+            try {
+                const answer = await askNongChompooGemini(userText);
+                
+                // Replace loading message with actual response
+                const botNode = document.getElementById(botId);
+                if (botNode) {
+                    botNode.innerHTML = `
+                        <div class="bg-pink-100 text-pink-700 text-xs px-2 py-1 rounded-md font-bold flex-shrink-0">ชมพู 🐘</div>
+                        <div class="bg-white px-3 py-1.5 rounded-lg border border-pink-100 shadow-sm max-w-[85%] text-gray-800">
+                            ${escapeHTML(answer)}
+                        </div>
+                    `;
+                    playCuteSound('magic');
+                }
+            } catch (error) {
+                console.error("Gemini chatbot error:", error);
+                const botNode = document.getElementById(botId);
+                if (botNode) {
+                    botNode.innerHTML = `
+                        <div class="bg-pink-100 text-pink-700 text-xs px-2 py-1 rounded-md font-bold flex-shrink-0">ชมพู 🐘</div>
+                        <div class="bg-red-50 text-red-600 px-3 py-1.5 rounded-lg border border-red-100 shadow-sm max-w-[85%]">
+                            อุ๊ย สัญญาณวิเศษขัดข้องเล็กน้อย ขอโทษทีนะจ๊ะเพื่อนๆ ป.4 แป๋นๆ! 🌧️
+                        </div>
+                    `;
+                    playCuteSound('wrong');
+                }
+            }
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        // Listen for Enter key on chat
+        document.getElementById('chatInput').addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                sendChatMessage();
+            }
+        });
+
+
+        // FEATURE 2: AI DYNAMIC SCIENCE QUIZ
+        let currentQuizData = null;
+
+        async function generateQuiz() {
+            playCuteSound('click');
+            
+            // Setup active visual state
+            document.getElementById('quizLoadingState').classList.remove('hidden');
+            document.getElementById('quizActiveState').classList.add('hidden');
+            document.getElementById('quizFeedback').classList.add('hidden');
+            
+            // Rewrite status text inside loading state
+            document.getElementById('quizLoadingState').innerHTML = `
+                <p class="text-emerald-700 text-xs font-bold mb-3 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-brain animate-pulse"></i> Gemini AI กำลังแต่งข้อสอบชุดสุดพิเศษระดับ ป.4...
+                </p>
+                <div class="inline-block h-6 w-6 animate-spin rounded-full border-4 border-solid border-emerald-500 border-r-transparent"></div>
+            `;
+
+            try {
+                currentQuizData = await generateQuizGemini();
+                
+                // Populate UI
+                document.getElementById('quizQuestion').innerText = currentQuizData.question;
+                
+                const optionsContainer = document.getElementById('quizOptionsContainer');
+                optionsContainer.innerHTML = '';
+                
+                currentQuizData.choices.forEach((choice, idx) => {
+                    const btnHtml = `
+                        <button onclick="checkQuizAnswer(${idx})" class="quiz-option-btn w-full text-left bg-white border-2 border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/50 p-3 rounded-xl text-xs md:text-sm font-medium transition flex items-start gap-2">
+                            <span class="bg-slate-100 text-slate-700 text-xs font-bold h-5 w-5 flex items-center justify-center rounded-full mt-0.5 flex-shrink-0">${idx+1}</span>
+                            <span>${escapeHTML(choice)}</span>
+                        </button>
+                    `;
+                    optionsContainer.insertAdjacentHTML('beforeend', btnHtml);
+                });
+
+                // Display
+                document.getElementById('quizLoadingState').classList.add('hidden');
+                document.getElementById('quizActiveState').classList.remove('hidden');
+                playCuteSound('magic');
+
+            } catch (error) {
+                console.error("Quiz generator error:", error);
+                document.getElementById('quizLoadingState').innerHTML = `
+                    <p class="text-red-500 text-xs font-bold mb-3">แงงง สัญญาณเล่นควิซล่ม ลองใหม่อีกทีนะจ๊ะ...</p>
+                    <button onclick="generateQuiz()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-6 py-2 rounded-xl text-xs transition">
+                        <i class="fa-solid fa-arrow-rotate-left"></i> เชื่อมต่อใหม่
+                    </button>
+                `;
+                playCuteSound('wrong');
+            }
+        }
+
+        function checkQuizAnswer(selectedIndex) {
+            if (!currentQuizData) return;
+
+            // Block multiple clicks on options
+            const optionBtns = document.querySelectorAll('.quiz-option-btn');
+            optionBtns.forEach(btn => btn.disabled = true);
+
+            const feedbackEl = document.getElementById('quizFeedback');
+            feedbackEl.classList.remove('hidden');
+
+            const isCorrect = (selectedIndex === currentQuizData.correctIndex);
+
+            if (isCorrect) {
+                playCuteSound('correct');
+                feedbackEl.className = "p-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 font-semibold text-xs mt-3 flex gap-2 items-start";
+                feedbackEl.innerHTML = `
+                    <i class="fa-solid fa-circle-check text-emerald-500 text-lg flex-shrink-0 mt-0.5"></i>
+                    <div>
+                        <span class="block font-bold">ถูกต้องนะคร้าบบบ! 🎉 แป๋นๆ!</span>
+                        <span class="block font-normal text-slate-600 mt-1">${escapeHTML(currentQuizData.explanation)}</span>
+                    </div>
+                `;
+                // Colorize the correct button
+                optionBtns[selectedIndex].className = "quiz-option-btn w-full text-left bg-emerald-50 border-2 border-emerald-500 text-emerald-800 p-3 rounded-xl text-xs md:text-sm font-medium transition flex items-start gap-2";
+            } else {
+                playCuteSound('wrong');
+                feedbackEl.className = "p-3 rounded-xl border border-pink-200 bg-pink-50 text-pink-800 font-semibold text-xs mt-3 flex gap-2 items-start";
+                feedbackEl.innerHTML = `
+                    <i class="fa-solid fa-circle-xmark text-pink-500 text-lg flex-shrink-0 mt-0.5"></i>
+                    <div>
+                        <span class="block font-bold">อุ๊ยยังไม่ถูกน้า! ลองดูสิว่าผิดตรงไหนนะเอย</span>
+                        <span class="block font-normal text-slate-600 mt-1">${escapeHTML(currentQuizData.explanation)}</span>
+                    </div>
+                `;
+                // Colorize selected button red, correct button green
+                optionBtns[selectedIndex].className = "quiz-option-btn w-full text-left bg-pink-50 border-2 border-pink-500 text-pink-800 p-3 rounded-xl text-xs md:text-sm font-medium transition flex items-start gap-2";
+                optionBtns[currentQuizData.correctIndex].className = "quiz-option-btn w-full text-left bg-emerald-50 border-2 border-emerald-500 text-emerald-800 p-3 rounded-xl text-xs md:text-sm font-medium transition flex items-start gap-2";
+            }
+        }
+
+
+        // FEATURE 3: IMAGEN FANTASY PLANT ILLUSTRATOR
+        async function generateFantasyPlant() {
+            const promptEl = document.getElementById('imaginePrompt');
+            const promptText = promptEl.value.trim();
+            if (!promptText) {
+                alert("กรุณาพิมพ์รายละเอียดต้นไม้ในจินตนาการก่อนจ้าเพื่อนๆ!");
+                return;
+            }
+
+            playCuteSound('click');
+            
+            // Toggle view panels
+            const loadingOverlay = document.getElementById('imagineLoading');
+            const placeholder = document.getElementById('imaginePlaceholder');
+            const resultImg = document.getElementById('imagineResultImage');
+            
+            loadingOverlay.classList.remove('hidden');
+            placeholder.classList.add('hidden');
+            resultImg.classList.add('hidden');
+
+            const imagineBtn = document.getElementById('imagineBtn');
+            imagineBtn.disabled = true;
+            imagineBtn.classList.add('opacity-50');
+
+            try {
+                const b64Image = await generateImageImagen(promptText);
+                
+                resultImg.src = b64Image;
+                resultImg.classList.remove('hidden');
+                
+                loadingOverlay.classList.add('hidden');
+                playCuteSound('magic');
+
+            } catch (error) {
+                console.error("Imagen generation error:", error);
+                loadingOverlay.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                placeholder.innerHTML = `
+                    <i class="fa-solid fa-circle-exclamation text-3xl mb-2 text-pink-400 block"></i>
+                    แป๋นๆ! พี่ชมพูผสมสีพลาดเล็กน้อย คาดว่าพอร์ทัล Imagen ติดขัด กรุณาลองทดสอบใหม่อีกรอบนะจ๊ะ!
+                `;
+                playCuteSound('wrong');
+            } finally {
+                imagineBtn.disabled = false;
+                imagineBtn.classList.remove('opacity-50');
+            }
+        }
+
+        // Simple helper to prevent XSS injection while rendering user texts dynamically
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    "'": '&#39;',
+                    '"': '&quot;'
+                }[tag] || tag)
+            );
+        }
+    </script>
+</body>
+</html>
